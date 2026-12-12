@@ -1,0 +1,80 @@
+name: Android (experimental)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src-tauri/**"
+      - "src/**"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar Rust y objetivos Android
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,i686-linux-android,x86_64-linux-android
+
+      - name: Configurar Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Instalar dependencias frontend
+        run: npm ci
+
+      - name: Inicializar proyecto Android
+        run: npm run tauri android init
+
+      - name: Preservar puente IPC (R8/ProGuard)
+        run: |
+          cat > src-tauri/gen/android/app/proguard-ipc.pro <<'EOF'
+          -keep class app.rustwebview.** { *; }
+          -keep class app.tauri.** { *; }
+          -keepclassmembers class * {
+              @android.webkit.JavascriptInterface <methods>;
+          }
+          -keepclassmembers class * {
+              @com.fasterxml.jackson.annotation.JsonProperty <fields>;
+          }
+          -dontwarn app.rustwebview.**
+          -dontwarn app.tauri.**
+          EOF
+          # Desactivar la optimizaci????n R8 del release: rompe el puente IPC de
+          # wry y los comandos con argumentos pierden sus valores (error 500).
+          perl -0pi -e 's/enable = true/enable = false/' src-tauri/gen/android/app/build.gradle.kts
+          grep -n "enable = false" src-tauri/gen/android/app/build.gradle.kts
+
+      - name: Compilar APK (arm64)
+        run: npm run tauri android build -- --target aarch64 --apk
+
+      - name: Firmar APK (clave de prueba p????blica)
+        run: |
+          keytool -genkeypair -v -keystore pisto.keystore -alias pisto \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass pisto123 -keypass pisto123 \
+            -dname "CN=Pisto, OU=Demo, O=Jxvxxzzs, L=San Salvador, C=SV"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort | tail -1)
+          "$APKSIGNER" sign \
+            --ks pisto.keystore --ks-pass pass:pisto123 --key-pass pass:pisto123 \
+            --out superlista-arm64.apk \
+            src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+
+      - name: Subir APK como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: superlista-android-apk
+          path: superlista-arm64.apk
+          if-no-files-found: error
