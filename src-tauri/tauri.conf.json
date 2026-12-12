@@ -29,7 +29,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
-    "category": "Shopping",
+    "category": "Lifestyle",
     "shortDescription": "Lista de supermercado rápida, oscura y offline",
     "longDescription": "SúperLista es una lista de supermercado pensada para ser rápida incluso en teléfonos lentos: catálogo pre-cargado con íconos, categorías, ítems personalizados y todo guardado en el teléfono. Sin internet, sin cuentas, sin anuncios.",
     "copyright": "MIT · 2026",
