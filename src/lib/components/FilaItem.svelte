@@ -52,10 +52,10 @@
   }
   .fila:last-child { border-bottom: none; }
   .check {
-    width: 30px; height: 30px; min-height: 30px;
+    width: 36px; height: 36px; min-height: 36px;
     border-radius: 50%;
     padding: 0;
-    font-size: .85rem;
+    font-size: .9rem;
     line-height: 1;
     color: transparent;
     flex-shrink: 0;
@@ -71,8 +71,8 @@
   .comprado .nombre { text-decoration: line-through; color: var(--muted); }
   .comprado .icono { opacity: .45; }
   .cant { display: flex; align-items: center; gap: .15rem; flex-shrink: 0; }
-  .cant button { min-height: 34px; padding: 0 .55rem; font-size: 1rem; }
+  .cant button { min-height: 38px; min-width: 38px; padding: 0 .5rem; font-size: 1rem; }
   .mono { font-family: var(--mono, monospace); min-width: 1.3rem; text-align: center; font-size: .9rem; }
-  .borrar { min-height: 34px; padding: 0 .5rem; color: var(--muted); flex-shrink: 0; }
+  .borrar { min-height: 38px; min-width: 38px; padding: 0 .4rem; color: var(--muted); flex-shrink: 0; }
   .borrar:active { color: var(--danger); }
 </style>

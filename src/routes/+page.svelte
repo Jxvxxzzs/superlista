@@ -6,7 +6,7 @@
     crearPersonalizado, desmarcarTodo, estaEnLista, filtrar, limpiarComprados, quitar,
   } from "#lib/super/logic";
 
-  import { agregarPersonalizadoAlCatalogo, app, catalogoTotal, esPersonalizado, iniciar, quitarPersonalizado } from "#lib/super/store.svelte";
+  import { agregarPersonalizadoAlCatalogo, app, catalogoTotal, guardarAhora, iniciar, programarGuardado } from "#lib/super/store.svelte";
 
   type Pestana = "lista" | "catalogo";
   let pestana = $state<Pestana>("lista");
@@ -24,6 +24,25 @@
   let dlgEl = $state<HTMLDialogElement | null>(null);
 
   $effect(() => { iniciar(); });
+
+  // Persistencia: cualquier cambio en lista o personalizados programa guardado;
+  // al pausar/cerrar la app se escribe inmediatamente (C1/C2 de la auditoría).
+  $effect(() => {
+    void app.lista;
+    void app.personalizados;
+    programarGuardado();
+  });
+  $effect(() => {
+    const ocultar = () => {
+      if (document.visibilityState === "hidden") guardarAhora();
+    };
+    document.addEventListener("visibilitychange", ocultar);
+    window.addEventListener("pagehide", guardarAhora);
+    return () => {
+      document.removeEventListener("visibilitychange", ocultar);
+      window.removeEventListener("pagehide", guardarAhora);
+    };
+  });
 
   const filtrada = $derived(filtrar(app.lista, buscarLista));
   const grupos = $derived(agrupar(filtrada));
@@ -53,18 +72,14 @@
 
   function guardarPersonalizado() {
     try {
-      const item = crearPersonalizado(pNombre, pCat, pIcon, catalogoTotal());
+      // incluye los ids ya en la lista para evitar colisiones de personalizados
+      const ids = [...catalogoTotal(), ...app.lista.map((x) => ({ id: x.id, nombre: x.nombre, cat: x.cat, icon: x.icon }))];
+      const item = crearPersonalizado(pNombre, pCat, pIcon, ids);
       if (pGuardar) agregarPersonalizadoAlCatalogo(item);
       agregarItem(item);
       cerrarDialogo();
     } catch (e) {
       pError = e instanceof Error ? e.message : String(e);
-    }
-  }
-
-  function toggleQuitarPersonalizado(id: string) {
-    if (esPersonalizado(id) && !app.lista.some((x) => x.id === id)) {
-      quitarPersonalizado(id);
     }
   }
 </script>
