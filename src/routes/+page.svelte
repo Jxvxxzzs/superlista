@@ -26,7 +26,7 @@
   $effect(() => { iniciar(); });
 
   // Persistencia: cualquier cambio en lista o personalizados programa guardado;
-  // al pausar/cerrar la app se escribe inmediatamente (C1/C2 de la auditoría).
+  // al pausar/cerrar la app se escribe inmediatamente.
   $effect(() => {
     void app.lista;
     void app.personalizados;
@@ -72,7 +72,6 @@
 
   function guardarPersonalizado() {
     try {
-      // incluye los ids ya en la lista para evitar colisiones de personalizados
       const ids = [...catalogoTotal(), ...app.lista.map((x) => ({ id: x.id, nombre: x.nombre, cat: x.cat, icon: x.icon }))];
       const item = crearPersonalizado(pNombre, pCat, pIcon, ids);
       if (pGuardar) agregarPersonalizadoAlCatalogo(item);
@@ -85,44 +84,71 @@
 </script>
 
 <div class="app">
-  <header>
+  <header class="bar">
     <div class="spread">
-      <h1>🛒 SúperLista</h1>
-      <span class="chip ok" aria-label="Pendientes">{pendientes} pendientes</span>
+      <div class="brand">
+        <span class="logo">🛒</span>
+        <h1>SúperLista</h1>
+      </div>
+      <span class="badge ok" aria-label="Pendientes">{pendientes}{fmtPend(pendientes)}</span>
     </div>
+
     {#if pestana === "lista"}
-      <input
-        type="search"
-        placeholder="Buscar en la lista…"
-        bind:value={buscarLista}
-        aria-label="Buscar en la lista"
-      />
+      <div class="search-wrap">
+        <input
+          type="search"
+          placeholder="Buscar en la lista…"
+          bind:value={buscarLista}
+          aria-label="Buscar en la lista"
+          autocomplete="off"
+        />
+      </div>
       <div class="row acciones">
         {#if comprados > 0}
-          <button class="small" onclick={() => (app.lista = limpiarComprados(app.lista).lista)}>
+          <button class="ghost small" onclick={() => (app.lista = limpiarComprados(app.lista).lista)}>
             🧹 Comprados ({comprados})
           </button>
         {/if}
         {#if app.lista.some((x) => x.comprado)}
-          <button class="small" onclick={() => (app.lista = desmarcarTodo(app.lista))}>↩ Desmarcar</button>
+          <button class="ghost small" onclick={() => (app.lista = desmarcarTodo(app.lista))}>↩ Desmarcar todo</button>
         {/if}
+      </div>
+    {:else}
+      <div class="search-wrap">
+        <input
+          type="search"
+          placeholder="Buscar producto…"
+          bind:value={buscarCat}
+          aria-label="Buscar producto en el catálogo"
+          autocomplete="off"
+        />
+      </div>
+      <div class="chips-wrap">
+        <button class="chip pill" class:sel={filtroCat === null} onclick={() => (filtroCat = null)}>Todas</button>
+        {#each CATEGORIAS as c (c.id)}
+          <button class="chip pill" class:sel={filtroCat === c.id} onclick={() => (filtroCat = filtroCat === c.id ? null : c.id)} style="--cat-color: {c.color};">
+            {c.icon} {c.nombre}
+          </button>
+        {/each}
       </div>
     {/if}
   </header>
 
-  <main>
+  <main class="contenido">
     {#if pestana === "lista"}
       {#if app.lista.length === 0}
         <div class="vacio">
-          <p class="grande">🛍️</p>
+          <div class="grande">🛍️</div>
           <p>Tu lista está vacía.</p>
-          <p class="small muted">Ve a <b>Catálogo</b> y toca los productos que necesitas.</p>
+          <p class="small">Abre <b>Catálogo</b> y toca los productos que necesitas.</p>
         </div>
       {:else if grupos.length === 0}
-        <p class="muted centro">Nada coincide con “{buscarLista}”.</p>
+        <div class="centro">
+          <p>No hay coincidencias para “{buscarLista}”.</p>
+        </div>
       {:else}
         {#each grupos as g (g.catId)}
-          <section>
+          <section class="grupo">
             <h2 class="cab" style="color: {g.color}">{g.icon} {g.nombre}</h2>
             <div class="card lista">
               {#each g.items as item (item.id)}
@@ -139,53 +165,42 @@
         {/each}
       {/if}
     {:else}
-      <input
-        type="search"
-        placeholder="Buscar producto…"
-        bind:value={buscarCat}
-        aria-label="Buscar producto en el catálogo"
-      />
-      <div class="row chips">
-        <button class="chip" class:sel={filtroCat === null} onclick={() => (filtroCat = null)}>Todas</button>
-        {#each CATEGORIAS as c (c.id)}
-          <button class="chip" class:sel={filtroCat === c.id} onclick={() => (filtroCat = filtroCat === c.id ? null : c.id)}>
-            {c.icon} {c.nombre}
-          </button>
-        {/each}
-      </div>
-
       {#if catalogoFiltrado.length === 0}
-        <p class="muted centro">Sin resultados.</p>
+        <div class="centro">
+          <p>Sin resultados.</p>
+        </div>
       {:else}
-        <div class="card lista">
+        <div class="card catgrid">
           {#each catalogoFiltrado as item (item.id)}
             {@const enLista = estaEnLista(app.lista, item.id)}
-            <div class="fila-cat">
-              <span class="icono">{item.icon}</span>
-              <button type="button" class="grow datos" onclick={() => agregarItem(item)}
-                      aria-label="Agregar {item.nombre} a la lista">
+            <button class="cat-item" class:en={enLista > 0} onclick={() => agregarItem(item)} aria-label="Agregar {item.nombre}">
+              <span class="ico">{item.icon}</span>
+              <div class="info">
                 <div class="nombre">{item.nombre}</div>
-                <div class="small muted">
+                <div class="cat">
                   {CATEGORIAS.find((c) => c.id === item.cat)?.nombre ?? item.cat}
                 </div>
-              </button>
+              </div>
               {#if enLista > 0}
-                <span class="chip ok" title="Ya está en tu lista">×{enLista}</span>
+                <span class="badge ok">×{enLista}</span>
+              {:else}
+                <span class="add">+</span>
               {/if}
-              <button class="agregar" aria-label="Agregar {item.nombre} a la lista" onclick={() => agregarItem(item)}>+</button>
-            </div>
+            </button>
           {/each}
         </div>
       {/if}
     {/if}
   </main>
 
-  <nav class="tabs" aria-label="Secciones">
-    <button class:sel={pestana === "lista"} onclick={() => (pestana = "lista")}>
-      📝 Lista {fmtPend(pendientes)}
+  <nav class="bottom-nav" aria-label="Secciones">
+    <button class:activo={pestana === "lista"} onclick={() => (pestana = "lista")} aria-pressed={pestana === "lista"}>
+      <span class="ico">📝</span>
+      <span class="lbl">Lista{fmtPend(pendientes)}</span>
     </button>
-    <button class:sel={pestana === "catalogo"} onclick={() => (pestana = "catalogo")}>
-      🗂️ Catálogo
+    <button class:activo={pestana === "catalogo"} onclick={() => (pestana = "catalogo")} aria-pressed={pestana === "catalogo"}>
+      <span class="ico">🗂️</span>
+      <span class="lbl">Catálogo</span>
     </button>
   </nav>
 
@@ -209,11 +224,11 @@
       {/each}
     </div>
     <label class="row mt small">
-      <input type="checkbox" bind:checked={pGuardar} style="width:auto" />
+      <input type="checkbox" bind:checked={pGuardar} style="width:auto; min-height:20px;" />
       Guardar en el catálogo para la próxima
     </label>
     {#if pError}<div class="error-box mt">{pError}</div>{/if}
-    <div class="row mt">
+    <div class="row mt acciones">
       <button class="ghost grow" onclick={cerrarDialogo}>Cancelar</button>
       <button class="primary grow" onclick={guardarPersonalizado}>Agregar</button>
     </div>
@@ -221,55 +236,72 @@
 </dialog>
 
 <style>
+  :global(body) { user-select: none; }
+
   .app {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    padding-bottom: calc(70px + env(safe-area-inset-bottom));
+    padding-bottom: calc(86px + env(safe-area-inset-bottom));
   }
-  header {
+
+  /* Header */
+  .bar {
     position: sticky;
     top: 0;
     z-index: 5;
     background: var(--bg);
-    padding: .8rem .9rem .5rem;
     border-bottom: 1px solid var(--line);
-    display: grid;
-    gap: .55rem;
+    padding: 1rem 1rem 0.75rem;
+    backdrop-filter: blur(6px);
   }
-  h1 { font-size: 1.15rem; }
-  .acciones { min-height: 0; }
-  .acciones button { min-height: 36px; font-size: .82rem; }
-  main { flex: 1; padding: .8rem .9rem; }
+  .brand { display: flex; align-items: center; gap: 0.6rem; }
+  .logo { font-size: 1.5rem; }
+  .bar h1 { font-size: 1.1rem; }
+
+  .search-wrap { margin: 0.75rem 1rem 0.5rem; }
+  .acciones { margin: 0 1rem 0.5rem; gap: 0.5rem; flex-wrap: wrap; }
+  .acciones button { min-height: 38px; font-size: 0.82rem; padding: 0.35rem 0.7rem; }
+
+  .chips-wrap { margin: 0.5rem 1rem 0.75rem; overflow-x: auto; display: flex; gap: 0.5rem; scrollbar-width: none; }
+  .chips-wrap .chip { white-space: nowrap; flex-shrink: 0; }
+  .chips-wrap .chip.pill[style] { border-color: transparent; background: var(--bg2); }
+  .chips-wrap .chip.pill.sel[style] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+
+  /* Main */
+  .contenido { flex: 1; padding: 0 1rem 1rem; }
+  .grupo { margin-top: 1rem; }
   .cab {
-    font-size: .85rem;
-    text-transform: uppercase;
-    letter-spacing: .05em;
-    margin: .9rem .2rem .35rem;
+    display: flex; align-items: center; gap: 0.45rem;
+    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em;
+    margin: 0 0 0.55rem; padding-left: 0.15rem;
   }
-  .lista { padding: .15rem .35rem; }
-  .vacio { text-align: center; padding: 3rem 1rem; color: var(--muted); }
-  .vacio .grande { font-size: 3rem; margin: 0; }
-  .centro { text-align: center; padding: 2rem 1rem; }
-  .chips { overflow-x: auto; padding-bottom: .2rem; flex-wrap: nowrap; }
-  .chips .chip { white-space: nowrap; flex-shrink: 0; }
-  .fila-cat {
-    display: flex; align-items: center; gap: .55rem;
-    padding: .5rem .5rem; border-bottom: 1px solid var(--line); min-height: 52px;
+  .lista { padding: 0.15rem 0.35rem; }
+
+  .vacio, .centro { text-align: center; padding: 3rem 1rem; color: var(--ink-soft); }
+  .vacio .grande { font-size: 3rem; margin: 0 0 0.75rem; }
+  .centro p { margin: 0.5rem 0; }
+
+  /* Catálogo */
+  .catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; padding: 0.15rem 0.35rem; }
+  .cat-item {
+    display: flex; flex-direction: column; align-items: center; gap: 0.45rem;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 0.75rem 0.5rem; min-height: 110px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, transform 0.06s;
   }
-  .fila-cat:last-child { border-bottom: none; }
-  .datos {
-    border: none; background: transparent; color: var(--ink);
-    text-align: left; font: inherit; min-height: 0; cursor: pointer;
-  }
-  .agregar {
-    width: 40px; height: 40px; min-height: 40px;
-    border-radius: 50%; padding: 0;
-    font-size: 1.25rem; line-height: 1;
-    background: var(--brand); border-color: var(--brand); color: #fff;
-    flex-shrink: 0;
-  }
-  .tabs {
+  .cat-item:hover { border-color: var(--line-hover); background: var(--surface-hover); }
+  .cat-item:active { transform: scale(0.97); }
+  .cat-item.en { border-color: var(--brand); background: var(--brand-soft); }
+  .ico { font-size: 1.9rem; line-height: 1; }
+  .info { width: 100%; text-align: center; display: flex; flex-direction: column; gap: 0.2rem; }
+  .info .nombre { font-weight: 600; font-size: 0.9rem; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .info .cat { font-size: 0.7rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.04em; }
+  .add { width: 28px; height: 28px; border-radius: 50%; background: var(--brand); color: #fff; font-weight: 700; font-size: 1.1rem; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(79, 143, 247, 0.45); }
+  .en .add { display: none; }
+
+  /* Bottom navigation */
+  .bottom-nav {
     position: fixed;
     left: 0; right: 0; bottom: 0;
     display: flex;
@@ -277,45 +309,50 @@
     border-top: 1px solid var(--line);
     padding-bottom: env(safe-area-inset-bottom);
     z-index: 6;
+    box-shadow: var(--shadow-sm);
   }
-  .tabs button {
+  .bottom-nav button {
     flex: 1;
     border: none;
     background: transparent;
     border-radius: 0;
-    font-weight: 600;
-    color: var(--muted);
+    padding: 0;
     min-height: 56px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    transition: color 0.2s;
   }
-  .tabs button.sel { color: var(--brand); }
+  .bottom-nav button .ico { font-size: 1.35rem; line-height: 1; }
+  .bottom-nav button.activo { color: var(--brand); }
+
+  /* FAB */
   .fab {
     position: fixed;
     right: 1rem;
-    bottom: calc(72px + env(safe-area-inset-bottom));
+    bottom: calc(76px + env(safe-area-inset-bottom));
     width: 56px; height: 56px; min-height: 56px;
     border-radius: 50%;
     padding: 0;
-    font-size: 1.6rem;
-    line-height: 1;
+    font-size: 1.7rem; line-height: 1;
     background: var(--brand);
     border-color: var(--brand);
     color: #fff;
     z-index: 6;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+    box-shadow: 0 6px 18px rgba(79, 143, 247, 0.45);
   }
-  .iconos {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    gap: .3rem;
-    max-height: 9.5rem;
-    overflow-y: auto;
-  }
-  .ic {
-    min-height: 40px; padding: .2rem 0;
-    font-size: 1.15rem;
-    border-radius: 8px;
-  }
-  .ic.sel { border-color: var(--brand); background: rgba(79, 143, 247, .18); }
-  .mt { margin-top: .7rem; }
-  .lbl { font-size: .82rem; color: var(--muted); }
+  .fab:active { transform: scale(0.94); }
+
+  /* Diálogo */
+  .iconos { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0.3rem; max-height: 10rem; overflow-y: auto; }
+  .ic { min-height: 40px; padding: 0.2rem 0; font-size: 1.15rem; border-radius: 10px; }
+  .ic.sel { border-color: var(--brand); background: var(--brand-soft); }
+  .mt { margin-top: 0.75rem; }
+  .lbl { font-size: 0.8rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.05em; }
+  .acciones { gap: 0.6rem; }
+  .acciones button.grow { flex: 1; }
 </style>

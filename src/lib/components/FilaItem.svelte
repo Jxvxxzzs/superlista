@@ -29,7 +29,7 @@
   <button type="button" class="grow datos" onclick={() => onToggle(item.id)}
           aria-label="Alternar {item.nombre}">
     <div class="nombre">{item.nombre}</div>
-    <div class="small muted">×{item.cantidad}</div>
+    <div class="meta small muted">×{item.cantidad}</div>
   </button>
 
   <div class="cant">
@@ -38,41 +38,53 @@
     <button aria-label="Agregar uno" onclick={() => onMas(item.id)}>+</button>
   </div>
 
-  <button class="ghost borrar" aria-label="Quitar de la lista" onclick={() => onQuitar(item.id)}>✕</button>
+  <button class="borrar" aria-label="Quitar de la lista" onclick={() => onQuitar(item.id)}>✕</button>
 </div>
 
 <style>
   .fila {
     display: flex;
     align-items: center;
-    gap: .55rem;
-    padding: .45rem .7rem;
+    gap: 0.6rem;
+    padding: 0.55rem 0.85rem;
     border-bottom: 1px solid var(--line);
-    min-height: 56px;
+    min-height: 58px;
   }
   .fila:last-child { border-bottom: none; }
+  .fila.comprado { background: rgba(0, 0, 0, 0.15); }
+
   .check {
-    width: 36px; height: 36px; min-height: 36px;
+    width: 40px; height: 40px; min-height: 40px;
     border-radius: 50%;
     padding: 0;
-    font-size: .9rem;
-    line-height: 1;
+    font-size: 1rem; line-height: 1;
     color: transparent;
+    border: 2px solid var(--line);
     flex-shrink: 0;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
   }
   .check.marcado { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .icono { font-size: 1.35rem; width: 1.7rem; text-align: center; flex-shrink: 0; }
+
+  .icono { font-size: 1.5rem; width: 1.9rem; text-align: center; flex-shrink: 0; }
+
   .datos {
-    cursor: pointer; padding: .25rem 0;
+    cursor: pointer; padding: 0.15rem 0;
     border: none; background: transparent; color: var(--ink);
     text-align: left; font: inherit; min-height: 0;
   }
-  .nombre { font-weight: 500; }
-  .comprado .nombre { text-decoration: line-through; color: var(--muted); }
-  .comprado .icono { opacity: .45; }
-  .cant { display: flex; align-items: center; gap: .15rem; flex-shrink: 0; }
-  .cant button { min-height: 38px; min-width: 38px; padding: 0 .5rem; font-size: 1rem; }
-  .mono { font-family: var(--mono, monospace); min-width: 1.3rem; text-align: center; font-size: .9rem; }
-  .borrar { min-height: 38px; min-width: 38px; padding: 0 .4rem; color: var(--muted); flex-shrink: 0; }
+  .nombre { font-weight: 600; color: var(--ink); }
+  .meta { color: var(--ink-soft); }
+
+  .comprado .nombre { color: var(--muted); }
+  .comprado .meta { color: rgba(107, 122, 137, 0.7); }
+  .comprado .icono { opacity: 0.5; }
+
+  .cant { display: flex; align-items: center; gap: 0.1rem; flex-shrink: 0; }
+  .cant button {
+    min-height: 36px; min-width: 36px; padding: 0 0.5rem; font-size: 1rem;
+    border-radius: 10px;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; min-width: 1.35rem; text-align: center; font-size: 0.9rem; color: var(--ink-soft); }
+  .borrar { min-height: 36px; min-width: 36px; padding: 0 0.45rem; color: var(--muted); flex-shrink: 0; border-radius: 10px; }
   .borrar:active { color: var(--danger); }
 </style>
