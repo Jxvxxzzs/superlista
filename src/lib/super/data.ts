@@ -12,18 +12,18 @@ export interface Categoria {
   id: string;
   nombre: string;
   icon: string;
-  color: string; // acento sobre tema oscuro
+  color: string; // acento legible sobre el papel claro
 }
 
 export const CATEGORIAS: Categoria[] = [
-  { id: "fv", nombre: "Frutas y verduras", icon: "🥬", color: "#3fb950" },
-  { id: "car", nombre: "Carnes y proteínas", icon: "🥩", color: "#f85149" },
-  { id: "lac", nombre: "Lácteos y huevos", icon: "🥛", color: "#e3b341" },
-  { id: "des", nombre: "Despensa", icon: "🍚", color: "#db6d28" },
-  { id: "pan", nombre: "Panadería y snacks", icon: "🥖", color: "#bc8c5f" },
-  { id: "lim", nombre: "Limpieza", icon: "🧼", color: "#58a6ff" },
-  { id: "ase", nombre: "Aseo personal", icon: "🪥", color: "#a371f7" },
-  { id: "beb", nombre: "Bebidas", icon: "🥤", color: "#39c5cf" },
+  { id: "fv", nombre: "Frutas y verduras", icon: "🥬", color: "#2f7d4a" },
+  { id: "car", nombre: "Carnes y proteínas", icon: "🥩", color: "#b94a3b" },
+  { id: "lac", nombre: "Lácteos y huevos", icon: "🥛", color: "#a8781b" },
+  { id: "des", nombre: "Despensa", icon: "🍚", color: "#b05f28" },
+  { id: "pan", nombre: "Panadería y snacks", icon: "🥖", color: "#8a6238" },
+  { id: "lim", nombre: "Limpieza", icon: "🧼", color: "#2e6fa8" },
+  { id: "ase", nombre: "Aseo personal", icon: "🪥", color: "#7352a8" },
+  { id: "beb", nombre: "Bebidas", icon: "🥤", color: "#1e7f86" },
 ];
 
 export const CATEGORIA_POR_ID = new Map(CATEGORIAS.map((c) => [c.id, c]));

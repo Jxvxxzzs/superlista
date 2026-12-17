@@ -29,7 +29,7 @@
   <button type="button" class="grow datos" onclick={() => onToggle(item.id)}
           aria-label="Alternar {item.nombre}">
     <div class="nombre">{item.nombre}</div>
-    <div class="meta small muted">×{item.cantidad}</div>
+    <div class="meta small">×{item.cantidad}</div>
   </button>
 
   <div class="cant">
@@ -46,45 +46,61 @@
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.55rem 0.85rem;
+    padding: 0.6rem 0.75rem;
     border-bottom: 1px solid var(--line);
-    min-height: 58px;
+    min-height: 60px;
   }
   .fila:last-child { border-bottom: none; }
-  .fila.comprado { background: rgba(0, 0, 0, 0.15); }
+  .fila.comprado { background: rgba(29, 42, 34, 0.035); }
 
   .check {
     width: 40px; height: 40px; min-height: 40px;
-    border-radius: 50%;
+    border-radius: 13px;
     padding: 0;
-    font-size: 1rem; line-height: 1;
+    font-size: 1rem; font-weight: 800; line-height: 1;
     color: transparent;
-    border: 2px solid var(--line);
+    background: var(--surface);
+    border: 2px solid var(--line-hover);
     flex-shrink: 0;
-    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    transition: border-color 0.2s, background 0.2s, color 0.2s, box-shadow 0.12s;
   }
-  .check.marcado { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .check:hover { border-color: var(--brand); background: var(--surface-hover); }
+  .check.marcado {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: var(--brand-ink);
+    box-shadow: 0 2px 0 var(--brand-deep);
+  }
 
   .icono { font-size: 1.5rem; width: 1.9rem; text-align: center; flex-shrink: 0; }
 
   .datos {
     cursor: pointer; padding: 0.15rem 0;
     border: none; background: transparent; color: var(--ink);
-    text-align: left; font: inherit; min-height: 0;
+    text-align: left; font: inherit; font-weight: 600; min-height: 0;
   }
   .nombre { font-weight: 600; color: var(--ink); }
-  .meta { color: var(--ink-soft); }
+  .meta { color: var(--ink-soft); font-size: 0.78rem; }
 
-  .comprado .nombre { color: var(--muted); }
-  .comprado .meta { color: rgba(107, 122, 137, 0.7); }
-  .comprado .icono { opacity: 0.5; }
+  .comprado .nombre { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .comprado .meta { color: var(--muted); }
+  .comprado .icono { opacity: 0.55; }
 
-  .cant { display: flex; align-items: center; gap: 0.1rem; flex-shrink: 0; }
+  .cant { display: flex; align-items: center; gap: 0.15rem; flex-shrink: 0; }
   .cant button {
-    min-height: 36px; min-width: 36px; padding: 0 0.5rem; font-size: 1rem;
-    border-radius: 10px;
+    min-height: 36px; min-width: 36px; padding: 0 0.4rem; font-size: 1.05rem; font-weight: 700;
+    border-radius: 11px;
+    background: var(--bg-soft);
+    border-color: transparent;
+    color: var(--ink);
+    box-shadow: none;
   }
-  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; min-width: 1.35rem; text-align: center; font-size: 0.9rem; color: var(--ink-soft); }
-  .borrar { min-height: 36px; min-width: 36px; padding: 0 0.45rem; color: var(--muted); flex-shrink: 0; border-radius: 10px; }
-  .borrar:active { color: var(--danger); }
+  .cant button:hover { background: var(--surface-hover); border-color: var(--line); }
+  .mono { font-family: var(--sans); font-weight: 700; min-width: 1.4rem; text-align: center; font-size: 0.9rem; color: var(--ink); }
+  .borrar {
+    min-height: 36px; min-width: 36px; padding: 0 0.45rem;
+    color: var(--muted); flex-shrink: 0; border-radius: 11px;
+    border-color: transparent; background: transparent; box-shadow: none;
+  }
+  .borrar:hover { color: var(--danger); background: var(--danger-soft); border-color: transparent; }
 </style>
